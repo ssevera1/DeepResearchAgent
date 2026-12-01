@@ -52,6 +52,10 @@ def tavily_search(query: str, max_results: int = SEARCH_MAX_RESULTS) -> list[dic
         UsageLimitExceededError,
     )
 
+    if not query or not query.strip():
+        logger.warning("Empty or whitespace-only query passed to tavily_search")
+        return []
+
     api_key = os.environ.get("TAVILY_API_KEY")
     if not api_key:
         raise RuntimeError(
@@ -117,6 +121,10 @@ def tavily_search(query: str, max_results: int = SEARCH_MAX_RESULTS) -> list[dic
 
 def search(query: str) -> list[dict[str, str]]:
     """Dispatch: Tavily if TAVILY_API_KEY is set, otherwise mock."""
+    if not query or not query.strip():
+        logger.warning("Empty or whitespace-only query passed to search")
+        return []
+
     if os.environ.get("TAVILY_API_KEY"):
         return tavily_search(query)
     return mock_search(query)

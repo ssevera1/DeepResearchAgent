@@ -210,14 +210,11 @@ def _get_llm() -> ChatOllama:
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=2, max=10),
-    # Only transport-level faults are worth retrying. A missing model or a
-    # malformed request is deterministic, and retrying it just adds ~6s of
-    # backoff per call site to a failure that cannot succeed.
     retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError)),
     reraise=True,
 )
 def _invoke_llm_with_retry(llm: ChatOllama, messages: list) -> Any:
-    """Invoke LLM, retrying transient transport failures with backoff."""
+    """Invoke LLM, retrying transient transport failures with exponential backoff."""
     return llm.invoke(messages)
 
 
